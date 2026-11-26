@@ -186,7 +186,9 @@ main { flex: 1; padding: 28px 0 60px; }
   justify-content: center;
   overflow: hidden;
 }
-.card .img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.25s ease; }
+/* 书封是高图（w/h≈0.66），放进 3:4 外框用 cover 会裁掉书名/作者；
+   改 contain：完整封面居中、两侧/上下留 #eef1f4 底，不裁切。 */
+.card .img-wrap img { width: 100%; height: 100%; object-fit: contain; transition: transform 0.25s ease; }
 .card:hover .img-wrap img { transform: scale(1.04); }
 .card .img-wrap .ph { color: var(--muted); font-size: 34px; }
 .card-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
@@ -233,7 +235,7 @@ main { flex: 1; padding: 28px 0 60px; }
   box-shadow: var(--shadow);
 }
 .detail .hero { background: #eef1f4; border-radius: var(--radius); overflow: hidden; }
-.detail .hero img { width: 100%; height: 100%; object-fit: cover; }
+.detail .hero img { width: 100%; height: 100%; object-fit: contain; }
 .detail h1 { margin: 0 0 6px; font-size: 26px; }
 .detail .meta { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
 .detail .desc { color: #374151; margin: 12px 0; max-width: 56ch; }
@@ -309,7 +311,7 @@ main { flex: 1; padding: 28px 0 60px; }
   border-bottom: 1px solid var(--border);
 }
 .line-item:last-child { border-bottom: 0; }
-.line-item img { width: 64px; height: 84px; object-fit: cover; border-radius: 6px; background: #eef1f4; }
+.line-item img { width: 64px; height: 84px; object-fit: contain; border-radius: 6px; background: #eef1f4; }
 .line-item .li-name { font-weight: 600; font-size: 14px; }
 .line-item .li-price { color: var(--muted); font-size: 13px; }
 .summary { background: #fafafa; border-radius: var(--radius); padding: 18px; margin-top: 16px; }
