@@ -97,8 +97,17 @@ onMounted(() => {
   } catch { /* 忽略损坏数据 */ }
 })
 
-// 打开面板时聚焦输入框
-watch(open, (v) => { if (v) nextTick(() => inputEl.value && inputEl.value.focus()) })
+// 输入框自动增高（1 行起、随内容长高、封顶 96px 与 CSS max-height 一致），
+// 避免固定 1 行时多行输入出现竖向滚动条。
+// 注意全局 * { box-sizing: border-box }：style.height 含 border，而 scrollHeight
+// 不含 border，需补上 box 开销（offsetHeight - clientHeight = 边框宽），否则多行差 2px 出滚动条。
+watch(text, () => {
+  const el = inputEl.value
+  if (!el) return
+  el.style.height = 'auto'
+  const overhead = el.offsetHeight - el.clientHeight
+  el.style.height = Math.min(el.scrollHeight + overhead, 96) + 'px'
+})
 
 const lastKind = computed(() => (messages.value.length ? messages.value[messages.value.length - 1].kind : ''))
 
@@ -283,7 +292,7 @@ async function send() {
   background: #eef1f4; border-bottom-left-radius: 4px;
 }
 .msg.user .msg-bubble { background: var(--accent, #0f766e); color: #fff; border-radius: 12px; border-bottom-right-radius: 4px; }
-.msg.tool { justify-content: center; }
+.msg.tool { justify-content: flex-start; }
 .msg.tool .msg-bubble {
   background: transparent; color: var(--muted, #6b7280); font-size: 11.5px; padding: 2px 8px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap;
