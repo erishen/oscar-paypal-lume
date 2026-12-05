@@ -67,8 +67,9 @@ static/media/       商品图（/static/media/<sku>.jpg，宿主静态 + Range�
   （曾误报 "PayPal OAuth 失败 HTTP 0"，实际 sandbox 是通的）。
 - **类型检查器的 map 字段规则**：map 字面量初始化后动态 `m.newfield = x` 会报
   `type has no field`，所有 map 初始值就要带全字段。
-- **int/float 混合算术**：`int(c/100)*100` 会被拒（"arithmetic needs numbers"），
-  `money2()` 用纯字符串切片实现。
+- **字符串参与算术被拒 + 浮点无定点格式化**（诊断修正 2026-12-05）：int/float 混合算术本身没问题（SPEC §1.4 允许加宽）；真正被拒的是**已知 string 类型操作数参与算术**
+  （"arithmetic needs numbers"，`typecheck_expr.c:549`）——从 DB/JSON 读出的金额是字符串，必须先过 `int()` 再算术。另外 `str()` 对浮点不做定点格式化（`str(12.30)` 出 `"12.3"`）、
+  也没有 printf 类内建，所以 `money2()` 用纯字符串切片实现（整数分进、字符串出，金额路径上不出现浮点）。已上报 lume-core TODO P20-1。
 - **SQLite 不自动建库**：`sql_write` 打开不带 create 标志，`make init` 先
   `sqlite3 .data/app.db ""` 预创建。
 - **路由 handler 闭包内可引用后定义的 `func`**（运行时求值），但**路由注册引用**
