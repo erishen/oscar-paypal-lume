@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# 这个仓没有 CI：app.lume 的语法 + 类型检查此前只在本地跑。
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: lume DSL check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5
+      - name: Install lume (static release)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/erishen/lume/main/install.sh \
+            | LUME_STATIC=1 sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: make check
+        env:
+          # Makefile 默认 ../../../work/lume/lume/bin/lume，CI 里不存在。
+          LUME: lume
+        run: make check
